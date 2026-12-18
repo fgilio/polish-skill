@@ -48,7 +48,7 @@ Convene the panel. Spawn **parallel subagents**, one per persona, each reviewing
 
 A persona subagent starts with a fresh context and does not see the `coding` skill loaded above, so tell each one to load it before reviewing.
 
-Correctness is out of scope. Tell each persona subagent not to trace races, failure paths, or edge-case inputs, and to report no bugs.
+Correctness is out of scope. Tell each persona subagent to report no bugs, and to trace races, failure paths, or edge-case inputs only where it compares a proposal with the code it replaces.
 
 Product decisions are out of scope too: where the product offers an action and which limits and controls exist belong to the product's owner. Tell each persona subagent to raise one as a question, with a recommendation and the trade-off, never as a simplification. Which class or module owns the code stays in scope. Copy a user reads is in scope only where a written rule covers it, such as the `coding` skill's Error Messages section.
 
@@ -58,7 +58,25 @@ The panel also **traces related interfaces** when a change introduces or alters 
 
 Follow dependencies far enough to establish the contract without turning a branch review into a project-wide redesign. Each traced flow returns either a concrete proposal or a short no-change verdict with the reason. Do not force a finding or pad the final report with no-change verdicts.
 
-Each subagent returns concrete, file-specific findings, not platitudes. Each finding should name the file/symbol, the problem (what costs clarity or adds cognitive load), the proposed simplification, every site it applies to, affected consumers, any distinct behavior or external contracts that must stay unchanged, and any other finding its fix requires.
+Each subagent returns concrete, file-specific findings, not platitudes. Each finding should name the file/symbol, the problem (what costs clarity or adds cognitive load), the proposed simplification, every site it applies to, affected consumers, the external contracts that must keep working, and any other finding its fix requires.
+
+**A finding proves its behavior claim.** Each one states one of:
+
+- `unchanged`, with the reason. When one implementation replaces another, the reason is the evidence that the `coding` skill's Prove equivalence rule asks for.
+- `changes:`, with what the code does today, the line that shows it, and what a user, an operator, or a caller sees after.
+
+When a proposal depends on what the code does at run time, establish it from a caller that reaches the code. Cut a claim the evidence does not support, and drop a finding left without a reason.
+
+```text
+DON'T: Delete the app's `TrimStrings` middleware, the framework ships one. Behavior: unchanged.
+DO:    Replace the app's `TrimStrings` middleware with the framework's. Behavior: changes: the subclass's `$except` leaves out `current_password` and the bootstrap adds no exception, so that field is trimmed today (`app/Http/Middleware/TrimStrings.php:14`, `bootstrap/app.php:22`). The framework's list leaves it untrimmed (`Illuminate\Foundation\Http\Middleware\TrimStrings::$except`).
+
+DON'T: Move the retry into `InvoiceClient::send()`. Behavior: changes: a failed request is sent five times.
+DO:    Move the retry into `InvoiceClient::send()`. Behavior: unchanged. Its only callers wrap the same request in the same `Http::retry(5, 100)` (`SendInvoice.php:27`, `SyncInvoice.php:41`).
+
+DON'T: Reword the log line in `logFailedResponse()`.
+DO:    Delete `logFailedResponse()`. Behavior: unchanged. Its only call is guarded by `$response->failed()`, and `Http::retry(5, 100)` throws before it returns a failed response (`SendInvoice.php:27`).
+```
 
 ## Synthesis
 
@@ -70,7 +88,7 @@ Say how the changes relate:
 - Two changes **edit the same file**. Name the file on both.
 - Name the changes that can land in parallel. The `coding` skill's Landing Changes section says when.
 
-Reconcile related naming and ownership proposals into one consistent design before presenting them. Show the final vocabulary together, not several conflicting local renames. State when a proposal would change behavior, and what a user, an operator, or a caller would see differently, instead of treating it as mechanical cleanup. List the product questions apart from the findings. Drop a finding whose problem is that the code is wrong now (it fails, races, or breaks a contract). No output mentions it.
+Reconcile related naming and ownership proposals into one consistent design before presenting them. Show the final vocabulary together, not several conflicting local renames. Before presenting a change marked `unchanged` that replaces one implementation with another, read the lines its reason cites, and restate its behavior when they do not show the match. When they do not settle it, say so and do not recommend the change. Check the claim again too when the reconciled proposal differs from the one a persona checked. State each change's behavior (`unchanged`, or what a user, an operator, or a caller would see differently) instead of treating it as mechanical cleanup. List the product questions apart from the findings. Drop a finding whose problem is that the code is wrong now (it fails, races, or breaks a contract). No output mentions it.
 
 ## Report mode (default)
 
