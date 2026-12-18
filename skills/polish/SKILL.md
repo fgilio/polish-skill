@@ -31,7 +31,9 @@ Load the `coding` skill before reviewing, from the same install as this skill: `
 
    Ask only when two scopes fit equally well.
 
-State the resolved mode and scope in one line before you begin, with the reason for an inferred scope, so the choice is visible and correctable.
+For `project`, use the revision the user names. When none is named, fetch the remote and use the tip of its default branch. If the selected revision cannot be resolved, ask which revision to review. When the checkout differs from that commit or holds other work, review a separate worktree of it, implement there, and leave the checkout untouched. When a comparison needs dependency source, read an installation whose versions match that revision's lock file, and install the dependencies in the worktree if there is none.
+
+State the resolved mode and scope in one line before you begin, with the reason for an inferred scope and, for `project`, the commit under review, so the choice is visible and correctable. For example: `report · project (no diff to review) · origin/main at 4f3a2c1, checkout 6 commits behind`.
 
 ## The panel
 
