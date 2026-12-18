@@ -37,7 +37,7 @@ State the resolved mode and scope in one line before you begin, with the reason 
 
 ## The panel
 
-Analyze the scope in depth, fully end to end, every file in it. When the scope is the entire project and too large for a single pass, shard it: give each persona several subagents, one per slice of the tree, rather than letting one subagent skim everything and call it coverage. State in the synthesis what was read in full and what was only surveyed.
+Analyze the scope in depth, fully end to end, every file in it. When the scope is the entire project and too large for a single pass, shard it: give each persona several subagents, one per slice of the tree, rather than letting one subagent skim everything and call it coverage. A slice bounds what a subagent reads, never where its proposal applies: it names the sites it found, those outside its slice included, and says where it did not search. State in the synthesis what was read in full and what was only surveyed.
 
 Convene the panel. Spawn **parallel subagents**, one per persona, each reviewing the same scope through that person's lens. Otwell, DHH, and Wathan always sit on the panel. Porzio joins only when the scope warrants it (see his entry):
 
@@ -58,11 +58,17 @@ The panel also **traces related interfaces** when a change introduces or alters 
 
 Follow dependencies far enough to establish the contract without turning a branch review into a project-wide redesign. Each traced flow returns either a concrete proposal or a short no-change verdict with the reason. Do not force a finding or pad the final report with no-change verdicts.
 
-Each subagent returns concrete, file-specific findings, not platitudes. Each finding should name the file/symbol, the problem (what costs clarity or adds cognitive load), the proposed simplification, affected consumers, and any distinct behavior or external contracts that must stay unchanged.
+Each subagent returns concrete, file-specific findings, not platitudes. Each finding should name the file/symbol, the problem (what costs clarity or adds cognitive load), the proposed simplification, every site it applies to, affected consumers, any distinct behavior or external contracts that must stay unchanged, and any other finding its fix requires.
 
 ## Synthesis
 
-Synthesize the panel's reviews into a single deduplicated, prioritized list. Lead with the simplifications that remove the most cognitive load. Call out anything where the personas disagree and say which way you lean and why.
+Synthesize the panel's reviews into a single prioritized list of **changes**. A change is one simplification applied at every site it has, wherever those sites sit in the tree. Merge the findings that propose it, across personas and shards, and finish the search for its sites before recommending it. Lead with the changes that remove the most cognitive load. Call out anything where the personas disagree and say which way you lean and why.
+
+Say how the changes relate:
+
+- One change **requires** another, or makes it **unnecessary**. Say so on both.
+- Two changes **edit the same file**. Name the file on both.
+- Name the changes that can land in parallel. The `coding` skill's Landing Changes section says when.
 
 Reconcile related naming and ownership proposals into one consistent design before presenting them. Show the final vocabulary together, not several conflicting local renames. State when a proposal would change behavior, and what a user, an operator, or a caller would see differently, instead of treating it as mechanical cleanup. List the product questions apart from the findings. Drop a finding whose problem is that the code is wrong now (it fails, races, or breaks a contract). No output mentions it.
 
@@ -72,4 +78,4 @@ Present the synthesized findings. **Do not write any code.** End with the priori
 
 ## Interactive mode (`--interactive`)
 
-After presenting the synthesized findings, use **AskUserQuestion** to validate/confirm each point with the user, one decision at a time, grouped sensibly. Assemble the confirmed points into a plan together, then **implement the agreed plan**. Skip anything the user declines.
+After presenting the synthesized findings, use **AskUserQuestion** to validate/confirm each point with the user, one decision at a time, grouped sensibly. Assemble the confirmed changes into a plan together. When the plan needs several pull requests, it is the list that the `coding` skill's Landing Changes section asks for, and the user confirms it before the first edit and again when the cut changes. Then **implement the agreed plan**. Skip anything the user declines, and hold every change that requires it. Skip a change that an earlier pull request of the plan already delivered. Report what was skipped or held, and why.
