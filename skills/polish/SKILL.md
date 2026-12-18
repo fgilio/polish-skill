@@ -33,7 +33,7 @@ Load the `coding` skill before reviewing, from the same install as this skill: `
 
 State the resolved mode and scope in one line before you begin, with the reason for an inferred scope, so the choice is visible and correctable.
 
-## The review (both modes)
+## The panel
 
 Analyze the scope in depth, fully end to end, every file in it. When the scope is the entire project and too large for a single pass, shard it: give each persona several subagents, one per slice of the tree, rather than letting one subagent skim everything and call it coverage. State in the synthesis what was read in full and what was only surveyed.
 
@@ -57,6 +57,8 @@ The panel also **traces related interfaces** when a change introduces or alters 
 Follow dependencies far enough to establish the contract without turning a branch review into a project-wide redesign. Each traced flow returns either a concrete proposal or a short no-change verdict with the reason. Do not force a finding or pad the final report with no-change verdicts.
 
 Each subagent returns concrete, file-specific findings, not platitudes. Each finding should name the file/symbol, the problem (what costs clarity or adds cognitive load), the proposed simplification, affected consumers, and any distinct behavior or external contracts that must stay unchanged.
+
+## Synthesis
 
 Synthesize the panel's reviews into a single deduplicated, prioritized list. Lead with the simplifications that remove the most cognitive load. Call out anything where the personas disagree and say which way you lean and why.
 
